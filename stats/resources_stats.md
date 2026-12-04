@@ -107,25 +107,14 @@ Resources touched per algo, and total resources, for each diagram.
 
 # Summary
 
-| Algo | Resources touched % mean |
-|------|---------------------------|
-| algo_normalize_labels | 23.8% |
-| algo_check_comp_validity | 3.1% |
-| algo_label_intersection | 6.1% |
-| algo_proximity_labels | 3.9% |
-| algo_unique_cluster | 4.3% |
-| algo_name_component | 40.6% |
-| algo_name_k8s_instance | 1.0% |
-| algo_mark_isolated | 4.2% |
-
-| Algo | Used by % manifests |
-|------|---------------------------|
-| algo_normalize_labels | 35.0% |
-| algo_check_comp_validity | 13.0% |
-| algo_label_intersection | 30.0% |
-| algo_proximity_labels | 14.0% |
-| algo_unique_cluster | 14.0% |
-| algo_name_component | 57.0% |
-| algo_name_k8s_instance | 1.0% |
-| algo_mark_isolated | 28.0% |
-| none | 13.0% |
+| Algo | Resources touched % mean | Used by % manifests |
+|------|--------------------------|---------------------|
+| algo_normalize_labels | 23.8% | 35.0% |
+| algo_check_comp_validity | 3.1% | 13.0% |
+| algo_label_intersection | 6.1% | 30.0% |
+| algo_proximity_labels | 3.9% | 14.0% |
+| algo_unique_cluster | 4.3% | 14.0% |
+| algo_name_component | 40.6% | 57.0% |
+| algo_name_k8s_instance | 1.0% | 1.0% |
+| algo_mark_isolated | 4.2% | 28.0% |
+| none | - | 13.0% |

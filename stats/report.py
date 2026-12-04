@@ -14,7 +14,6 @@ ALGOS = [
     "algo_proximity_labels",
     "algo_unique_cluster",
     "algo_name_component",
-    "algo_name_k8s_instance",
     "algo_mark_isolated",
 ]
 
@@ -42,50 +41,31 @@ def main_table(rows):
 
 
 def summary_table(rows):
-    pct_by_algo = defaultdict(list)
+    by_diagram = {}
+    touched_pct_by_algo = defaultdict(list)
+    used_by_algo = defaultdict(list)
     for row in rows:
+        by_diagram.setdefault(row["diagram"], {})[row["algo"]] = row
         total = int(row["total_resources"])
         touched = int(row["resources_touched"])
-        pct = 100 * touched / total if total else 0
-        pct_by_algo[row["algo"]].append(pct)
+        touched_pct_by_algo[row["algo"]].append(100 * touched / total if total else 0)
+        used_by_algo[row["algo"]].append(1 if touched > 0 else 0)
+
+    for algo_rows in by_diagram.values():
+        unused = all(int(algo_rows[algo]["resources_touched"]) == 0 for algo in ALGOS)
+        used_by_algo["none"].append(1 if unused else 0)
 
     lines = [
         "# Summary\n",
-        "| Algo | Resources touched % mean |",
-        "|------|---------------------------|",
-    ]
-    for algo in ALGOS:
-        pcts = pct_by_algo[algo]
-        mean_pct = sum(pcts) / len(pcts)
-        lines.append(f"| {algo} | {mean_pct:.1f}% |")
-    return "\n".join(lines)
-
-def algo_usage_table(rows):
-    by_diagram = {}
-    for row in rows:
-        by_diagram.setdefault(row["diagram"], {})[row["algo"]] = row
-
-    pct_by_algo = defaultdict(list)
-    for row in rows:
-        used = 1 if int(row["resources_touched"]) > 0 else 0
-        pct_by_algo[row["algo"]].append(used)
-
-    for diagram, algo_rows in by_diagram.items():
-        unused = 1
-        for algo in ALGOS :
-            if int(algo_rows[algo]["resources_touched"]) != 0 :
-                unused = 0
-        pct_by_algo["none"].append(unused)
-
-
-    lines = [
-        "| Algo | Used by % manifests |",
-        "|------|---------------------------|",
+        "| Algo | Resources touched % mean | Used by % manifests |",
+        "|------|--------------------------|---------------------|",
     ]
     for algo in ALGOS + ["none"]:
-        pcts = pct_by_algo[algo]
-        mean_pct = 100 * sum(pcts) / len(pcts)
-        lines.append(f"| {algo} | {mean_pct:.1f}% |")
+        touched_pcts = touched_pct_by_algo[algo]
+        touched_cell = f"{sum(touched_pcts) / len(touched_pcts):.1f}%" if touched_pcts else "-"
+        used = used_by_algo[algo]
+        used_pct = 100 * sum(used) / len(used)
+        lines.append(f"| {algo} | {touched_cell} | {used_pct:.1f}% |")
     return "\n".join(lines)
 
 
@@ -95,8 +75,6 @@ def main(csv_path):
     print(main_table(rows))
     print()
     print(summary_table(rows))
-    print()
-    print(algo_usage_table(rows))
 
 
 if __name__ == "__main__":

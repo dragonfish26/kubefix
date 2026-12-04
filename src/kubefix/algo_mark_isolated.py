@@ -1,4 +1,4 @@
-"""Mark unlabeled resources with an isolated-resource label."""
+"""Mark isolated resources with an isolated-resource label."""
 from kubefix.common import Warning, Stat
 
 from kubefix.edges import compute_rid, create_new_nodes, process_edges

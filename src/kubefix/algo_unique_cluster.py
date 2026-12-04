@@ -1,11 +1,52 @@
 """Assign cluster labels to unlabeled resources when the context is unambiguous."""
 from kubefix.common import Warning, Stat
+from kubefix.label_utils import labels, set_label, label_stat, suggest_name
 
 CLUSTER_LABELS_UNIQUE = [
     "app.kubernetes.io/instance",
     "helm.sh/chart",
     "app.kubernetes.io/name",
 ]
+
+DEFAULT_NAME = "suggested_label"
+
+
+def algo_name_cluster_labels(resources):
+    """For the instance and chart labels, if no resource of the manifest has the label,
+    give every resource that label with the same value. The name label is never added.
+
+    Labels are named bottom-up (chart, then instance), each from the
+    longest common substring of the values of the label one level below it
+    (name for chart, chart for instance), or DEFAULT_NAME (with a warning)
+    if there are none or the common substring is too short.
+
+    Args:
+        resources: list of Kubernetes resources (dicts).
+
+    Returns:
+        A tuple (resources, warnings, stats).
+    """
+    warnings: list[Warning] = []
+    stats: list[Stat] = []
+
+    if not resources:
+        return resources, warnings, stats
+
+    pairs = zip(CLUSTER_LABELS_UNIQUE[:-1], CLUSTER_LABELS_UNIQUE[1:])  # (instance, chart), (chart, name)
+    for label, source in reversed(list(pairs)):
+        if any(label in labels(r) for r in resources):
+            continue
+
+        picked_names = sorted({labels(r)[source] for r in resources if source in labels(r)})
+        value = suggest_name(picked_names, DEFAULT_NAME, warnings,
+                             resource_kind="Manifest", resource_name=",".join(picked_names) or "?")
+
+        for resource in resources:
+            set_label(resource, label, value)
+            stats.append(label_stat(resource))
+
+    return resources, warnings, stats
+
 
 def algo_assign_unique_cluster_labels(resources):
     """Assign unambiguous cluster labels to resources that are missing them.
@@ -18,15 +59,16 @@ def algo_assign_unique_cluster_labels(resources):
 
     Resources with no cluster labels at all receive all unambiguous labels.
 
+    Cluster labels that no resource has are first named by
+    algo_name_cluster_labels, so they become unique too.
+
     Args:
         resources: list of Kubernetes resources (dicts).
 
     Returns:
-        A tuple (resources, warnings).
+        A tuple (resources, warnings, stats).
     """
-    warnings: list[Warning] = []
-    stats: list[Stat] = []
-    
+    resources, warnings, stats = algo_name_cluster_labels(resources)
 
     # 1. For each cluster label, find the set of distinct values.
     unique_values = {}
@@ -76,6 +118,5 @@ def algo_assign_unique_cluster_labels(resources):
                     resource_name=resource.get("metadata", {}).get("name", "?"),
                     changed_labels=label_change_count
                 ))
-
 
     return resources, warnings, stats

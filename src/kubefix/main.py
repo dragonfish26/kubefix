@@ -12,7 +12,6 @@ from kubefix.algo_mark_isolated import algo_mark_isolated
 from kubefix.algo_unique_cluster import algo_assign_unique_cluster_labels
 from kubefix.algo_add_proximity_labels import algo_proximity_labels
 from kubefix.algo_name_component import algo_name_component
-from kubefix.algo_name_k8s_instance import algo_name_k8s_instance
 from kubefix.algo_check_comp_validity import algo_check_comp_validity
 
 yaml = YAML()
@@ -137,11 +136,6 @@ def cli(input_path: Path, output: Path | None, stats: Path | None, csv_path: Pat
     resources, w, s = algo_name_component(resources)
     all_warnings.extend(w)
     stats_by_algo["algo_name_component"] = s
-
-    # Name a K8s instance for the whole manifest if it has none
-    resources, w, s = algo_name_k8s_instance(resources)
-    all_warnings.extend(w)
-    stats_by_algo["algo_name_k8s_instance"] = s
 
     # Isolated-resource label
     resources, w, s = algo_mark_isolated(resources)
