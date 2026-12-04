@@ -64,19 +64,36 @@ def has_label_keys(resource, new_labels, cluster_label_keys):
     return set(new_labels.keys()).issubset(resource_cluster_keys)
 
 
-def can_be_moved(resource, new_labels, cluster_label_keys):
+def can_be_assigned(resource, new_labels, cluster_label_keys):
     """Check label-hierarchy rules before assigning `new_labels` (a dict)
-    to the resource. Two ways to allow:
+    to the resource.
+
+    Label hierarchy (LABEL_HIERARCHY in common.py), strongest first 
+    a lower index means a stronger label:
+
+        0  app.kubernetes.io/instance   (strongest)
+        1  release
+        2  helm.sh/chart
+        3  chart
+        4  app.kubernetes.io/name
+        5  app
+        6  tier
+        7  app.kubernetes.io/component
+        8  service
+        9  helm.sh/hook                 (weakest)
+
+    Labels not in this list are ignored by the hierarchy checks.
+
+    Two ways to allow:
 
     Case 1: the resource's cluster-labels are a subset of new_labels
             (same keys, same values), and the extra labels are all
             WEAKER than what the resource already has.
     Case 2: the resource's strongest label is not stronger than the
-            weakest of new_labels. (Otherwise applying would put the
-            resource into a weaker cluster than it deserves.)
+            weakest of new_labels. 
 
-    Returns False if the resource already has these label keys (no
-    point moving) or if neither case applies.
+    Returns False if the resource already has these label keys 
+    (no point assigning) or if neither case applies.
     """
     if has_label_keys(resource, new_labels, cluster_label_keys):
         return False

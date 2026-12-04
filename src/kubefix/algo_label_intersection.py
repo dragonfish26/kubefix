@@ -5,7 +5,7 @@ from kubefix.edges import compute_rid, create_new_nodes, process_edges
 from kubefix.edges.helpers import query_path
 
 from kubefix.common import Warning, Stat
-from kubefix.label_utils import DEFAULT_CONFIG_PATH, load_config, cluster_label_keys as _cluster_label_keys, can_be_moved
+from kubefix.label_utils import DEFAULT_CONFIG_PATH, load_config, cluster_label_keys as _cluster_label_keys, can_be_assigned
 
 
 def _build_parent_and_child_maps(edges):
@@ -44,7 +44,7 @@ def _assign(resource, intersection, cluster_label_keys):
     Returns True if a change was made."""
     if not intersection:
         return False, 0
-    if not can_be_moved(resource, intersection, cluster_label_keys):
+    if not can_be_assigned(resource, intersection, cluster_label_keys):
         return False, 0
 
     labels = query_path(resource, "metadata.labels")

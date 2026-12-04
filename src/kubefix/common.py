@@ -13,14 +13,6 @@ class Stat:
     resource_name: str
     changed_labels : int
 
-# Labels that define clusters in KubeDiagrams, in order of significance.
-CLUSTER_LABELS = [
-    "app.kubernetes.io/instance",
-    "helm.sh/chart",
-    "app.kubernetes.io/name",
-    "app.kubernetes.io/component",
-]
-
 # Cluster labels in order of strength (strongest first).
 # Lower index = stronger cluster.
 LABEL_HIERARCHY = [
