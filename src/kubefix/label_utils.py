@@ -52,6 +52,67 @@ def set_label(resource, key, value):
     current[key] = value
 
 
+# label hierarchy
+
+_LABEL_TO_INDEX = {label: i for i, label in enumerate(LABEL_HIERARCHY)}
+
+
+def has_label_keys(resource, new_labels, cluster_label_keys):
+    """True if the resource already has every key of `new_labels` set 
+    as one of its cluster-labels."""
+    resource_cluster_keys = {k for k in labels(resource) if k in cluster_label_keys}
+    return set(new_labels.keys()).issubset(resource_cluster_keys)
+
+
+def can_be_moved(resource, new_labels, cluster_label_keys):
+    """Check label-hierarchy rules before assigning `new_labels` (a dict)
+    to the resource. Two ways to allow:
+
+    Case 1: the resource's cluster-labels are a subset of new_labels
+            (same keys, same values), and the extra labels are all
+            WEAKER than what the resource already has.
+    Case 2: the resource's strongest label is not stronger than the
+            weakest of new_labels. (Otherwise applying would put the
+            resource into a weaker cluster than it deserves.)
+
+    Returns False if the resource already has these label keys (no
+    point moving) or if neither case applies.
+    """
+    if has_label_keys(resource, new_labels, cluster_label_keys):
+        return False
+
+    resource_labels = {k: v for k, v in labels(resource).items() if k in cluster_label_keys}
+
+    resource_label_indices = sorted(
+        _LABEL_TO_INDEX[l] for l in resource_labels if l in _LABEL_TO_INDEX
+    )
+    new_label_indices = sorted(
+        _LABEL_TO_INDEX[l] for l in new_labels if l in _LABEL_TO_INDEX
+    )
+
+    if not resource_label_indices:
+        return True
+
+    # Case 1
+    new_items = set(new_labels.items())
+    resource_items = set(resource_labels.items())
+    if resource_items.issubset(new_items):
+        extras = new_items - resource_items
+        extra_indices = [_LABEL_TO_INDEX[k] for k, _ in extras if k in _LABEL_TO_INDEX]
+        if all(idx > max(resource_label_indices) for idx in extra_indices):
+            return True
+
+    # Case 2
+    if not new_label_indices:
+        return True
+    resource_strongest = resource_label_indices[0]
+    new_weakest = new_label_indices[-1]
+    if resource_strongest < new_weakest:
+        return False
+
+    return True
+
+
 def is_workload(resource):
     """True if the resource is a workload (Deployment, StatefulSet, ...)."""
     return resource.get("kind") in WORKLOADS

@@ -4,11 +4,8 @@ from collections import defaultdict
 from kubefix.edges import compute_rid, create_new_nodes, process_edges
 from kubefix.edges.helpers import query_path
 
-from kubefix.common import Warning, Stat, LABEL_HIERARCHY
-from kubefix.label_utils import DEFAULT_CONFIG_PATH, load_config, cluster_label_keys as _cluster_label_keys
-
-
-_LABEL_TO_INDEX = {label: i for i, label in enumerate(LABEL_HIERARCHY)}
+from kubefix.common import Warning, Stat
+from kubefix.label_utils import DEFAULT_CONFIG_PATH, load_config, cluster_label_keys as _cluster_label_keys, can_be_moved
 
 
 def _build_parent_and_child_maps(edges):
@@ -42,72 +39,12 @@ def _get_intersection(rid, related_map, resources_by_rid, cluster_label_keys):
     return dict(set.intersection(*label_sets))
 
 
-def _has_inter_labels(resource, intersection, cluster_label_keys):
-    """True if the resource already has every key in `intersection` set as
-    one of its cluster-labels."""
-    labels = query_path(resource, "metadata.labels") or {}
-    resource_cluster_keys = {k for k in labels if k in cluster_label_keys}
-    return set(intersection.keys()).issubset(resource_cluster_keys)
-
-
-def _can_be_moved(resource, intersection, cluster_label_keys):
-    """Check label-hierarchy rules before assigning. Two ways to allow:
-
-       Case 1: the resource's cluster-labels are a subset of the
-               intersection (same keys, same values), and the extra
-               labels are all WEAKER than what the resource already has.
-       Case 2: the resource's strongest label is not stronger than the
-               intersection's weakest. (Otherwise applying would put
-               the resource into a weaker cluster than it deserves.)
-
-       Returns False if the resource already has these labels (no point
-       moving) or if neither case applies.
-    """
-    if _has_inter_labels(resource, intersection, cluster_label_keys):
-        return False
-
-    labels = query_path(resource, "metadata.labels") or {}
-    if not isinstance(labels, dict):
-        return True
-
-    resource_labels = {k: v for k, v in labels.items() if k in cluster_label_keys}
-
-    resource_label_indices = sorted(
-        _LABEL_TO_INDEX[l] for l in resource_labels if l in _LABEL_TO_INDEX
-    )
-    intersection_label_indices = sorted(
-        _LABEL_TO_INDEX[l] for l in intersection if l in _LABEL_TO_INDEX
-    )
-
-    if not resource_label_indices:
-        return True
-
-    # Case 1
-    intersection_items = set(intersection.items())
-    resource_items = set(resource_labels.items())
-    if resource_items.issubset(intersection_items):
-        extras = intersection_items - resource_items
-        extra_indices = [_LABEL_TO_INDEX[k] for k, _ in extras if k in _LABEL_TO_INDEX]
-        if all(idx > max(resource_label_indices) for idx in extra_indices):
-            return True
-
-    # Case 2
-    if not intersection_label_indices:
-        return True
-    resource_strongest = resource_label_indices[0]
-    intersection_weakest = intersection_label_indices[-1]
-    if resource_strongest < intersection_weakest:
-        return False
-
-    return True
-
-
 def _assign(resource, intersection, cluster_label_keys):
     """Write the intersection labels onto the resource. 
     Returns True if a change was made."""
     if not intersection:
         return False, 0
-    if not _can_be_moved(resource, intersection, cluster_label_keys):
+    if not can_be_moved(resource, intersection, cluster_label_keys):
         return False, 0
 
     labels = query_path(resource, "metadata.labels")

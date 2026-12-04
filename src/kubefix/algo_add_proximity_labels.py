@@ -6,8 +6,7 @@ from collections import defaultdict
 from kubefix.edges import compute_rid, create_new_nodes, process_edges
 from kubefix.edges.helpers import query_path
 
-from kubefix.algo_label_intersection import _can_be_moved
-from kubefix.label_utils import DEFAULT_CONFIG_PATH, load_config, cluster_label_keys as _cluster_label_keys
+from kubefix.label_utils import DEFAULT_CONFIG_PATH, load_config, cluster_label_keys as _cluster_label_keys, can_be_moved
 from kubefix.common import Warning, Stat
 
 def _build_adjacency(edges):
@@ -74,7 +73,7 @@ def _get_additional_labels_from_neighbors(resource, neighbor_rids, resources_by_
         n_rid: labels for n_rid, labels in neighbor_labels.items()
         if labels
         and not _conflicts(labels, own_labels)
-        and _can_be_moved(resource, labels, cluster_label_keys)
+        and can_be_moved(resource, labels, cluster_label_keys)
     }
     if not eligible:
         return {}
