@@ -64,7 +64,7 @@ def has_label_keys(resource, new_labels, cluster_label_keys):
     return set(new_labels.keys()).issubset(resource_cluster_keys)
 
 
-def can_be_assigned(resource, new_labels, cluster_label_keys):
+def can_be_assigned_old(resource, new_labels, cluster_label_keys):
     """Check label-hierarchy rules before assigning `new_labels` (a dict)
     to the resource.
 
@@ -128,6 +128,66 @@ def can_be_assigned(resource, new_labels, cluster_label_keys):
         return False
 
     return True
+
+def _ranks(label_dict):
+    """Hierarchy indices of the labels (lower = stronger), sorted.
+
+    Label hierarchy (LABEL_HIERARCHY in common.py), strongest first 
+    a lower index means a stronger label:
+
+        0  app.kubernetes.io/instance   (strongest)
+        1  release
+        2  helm.sh/chart
+        3  chart
+        4  app.kubernetes.io/name
+        5  app
+        6  tier
+        7  app.kubernetes.io/component
+        8  service
+        9  helm.sh/hook                 (weakest)
+
+    
+    Labels outside LABEL_HIERARCHY have no rank and are left out."""
+    return sorted(_LABEL_TO_INDEX[k] for k in label_dict if k in _LABEL_TO_INDEX)
+
+
+def can_be_assigned(resource, new_labels):
+    """Labels of `new_labels` (a dict) that may be assigned to the resource,
+    following the label hierarchy 
+    (see _ranks for the order: a lower index in LABEL_HIERARCHY means a stronger label).
+
+    Only cluster-labels, in other words, labels of LABEL_HIERARCHY, are considered, on both sides. 
+    Any other label is ignored: a resource with only non-cluster 
+    labels is treated as having no labels, and a non-cluster label is never assigned.
+
+    Common labels = labels with the same key AND the same value on both sides. 
+    They are removed from both sides, then among the labels left:
+        - the resource has no label left -> assign all the new labels left.
+        - otherwise -> assign only the new labels left that are STRICTLY
+          stronger than every label left on the resource.
+    (With no common labels, nothing is removed: all labels are compared.)
+
+    Algo never overwrites for an existing label: a key on both sides with different
+    values is not common, so it stays on both sides. It cannot be strictly
+    stronger than itself, so it is never assigned and the resource keeps
+    its value.
+
+    Returns {} if nothing can be assigned.
+    """
+    new_labels = {k: v for k, v in new_labels.items() if k in _LABEL_TO_INDEX}
+    resource_labels = {k: v for k, v in labels(resource).items() if k in _LABEL_TO_INDEX}
+
+    common = {k: v for k, v in new_labels.items() if resource_labels.get(k) == v}
+    new_rest = {k: v for k, v in new_labels.items() if k not in common}
+    resource_rest = {k: v for k, v in resource_labels.items() if k not in common}
+
+    if not new_rest:
+        return {}
+    if not resource_rest:
+        return new_rest
+
+    resource_strongest = _ranks(resource_rest)[0]
+    return {k: v for k, v in new_rest.items() if _LABEL_TO_INDEX[k] < resource_strongest}
 
 
 def is_workload(resource):

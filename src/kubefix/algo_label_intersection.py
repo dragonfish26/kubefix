@@ -44,7 +44,10 @@ def _assign(resource, intersection, cluster_label_keys):
     Returns True if a change was made."""
     if not intersection:
         return False, 0
-    if not can_be_assigned(resource, intersection, cluster_label_keys):
+    # if not can_be_assigned2(resource, intersection, cluster_label_keys):
+    #     return False, 0
+    assignable = can_be_assigned(resource, intersection)
+    if not assignable:
         return False, 0
 
     labels = query_path(resource, "metadata.labels")
@@ -55,9 +58,9 @@ def _assign(resource, intersection, cluster_label_keys):
         resource["metadata"]["labels"] = labels
 
     # count only keys that are actually new or changing, before overwriting them
-    label_change_count = sum(1 for k, v in intersection.items() if labels.get(k) != v)
+    label_change_count = sum(1 for k, v in assignable.items() if labels.get(k) != v)
 
-    labels.update(intersection)
+    labels.update(assignable)
     return True, label_change_count
 
 

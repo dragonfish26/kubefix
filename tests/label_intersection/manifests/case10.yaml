@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels: {app.kubernetes.io/instance: shop, app: api}
+spec:
+  selector:
+    matchLabels: {pod: api}
+  template:
+    metadata:
+      labels: {pod: api}
+    spec:
+      containers:
+        - name: api
+          image: nginx
+          envFrom:
+            - configMapRef: {name: shared-config}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels: {app.kubernetes.io/instance: shop, app: worker}
+spec:
+  selector:
+    matchLabels: {pod: worker}
+  template:
+    metadata:
+      labels: {pod: worker}
+    spec:
+      containers:
+        - name: worker
+          image: nginx
+          envFrom:
+            - configMapRef: {name: shared-config}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shared-config
+  labels: {app.kubernetes.io/component: shared}

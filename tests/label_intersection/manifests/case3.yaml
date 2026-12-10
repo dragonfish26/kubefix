@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels: {app.kubernetes.io/instance: shop, app: web, app.kubernetes.io/component: frontend}
+spec:
+  selector:
+    matchLabels: {pod: web}
+  template:
+    metadata:
+      labels: {pod: web}
+    spec:
+      containers:
+        - name: web
+          image: nginx
+          envFrom:
+            - configMapRef: {name: web-config}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  labels: {app: web}

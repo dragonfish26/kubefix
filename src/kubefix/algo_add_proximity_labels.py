@@ -69,25 +69,38 @@ def _get_additional_labels_from_neighbors(resource, neighbor_rids, resources_by_
             neighbor_labels[n_rid] = _cluster_labels(neighbor, cluster_label_keys)
 
     # 1. keep only neighbors whose labels can be assigned to the resource
-    eligible = {
-        n_rid: labels for n_rid, labels in neighbor_labels.items()
-        if labels
-        and not _conflicts(labels, own_labels)
-        and can_be_assigned(resource, labels, cluster_label_keys)
-    }
+    # eligible = {
+    #     n_rid: labels for n_rid, labels in neighbor_labels.items()
+    #     if labels
+    #     and not _conflicts(labels, own_labels)
+    #     and can_be_assigned2(resource, labels, cluster_label_keys)
+    # }
+    # eligible[n_rid] = the labels of this neighbor that can be assigned (can_be_assigned)
+    eligible = {}
+    for n_rid, labels in neighbor_labels.items():
+        if not labels or _conflicts(labels, own_labels):
+            continue
+        assignable = can_be_assigned(resource, labels)
+        if assignable:
+            eligible[n_rid] = assignable
     if not eligible:
         return {}
 
     # 2. neighbor with the most labels (rid as tie-breaker, to be deterministic)
-    best_rid = min(eligible, key=lambda n_rid: (-len(eligible[n_rid]), n_rid))
-    best_labels = eligible[best_rid]
+    # best_rid = min(eligible, key=lambda n_rid: (-len(eligible[n_rid]), n_rid))
+    # best_labels = eligible[best_rid]
+    # ranked by the neighbor's total cluster-labels, as before
+    best_rid = min(eligible, key=lambda n_rid: (-len(neighbor_labels[n_rid]), n_rid))
+    best_labels = neighbor_labels[best_rid]
 
     # 3. the chosen neighbor must not conflict with any other neighbor
     for n_rid, labels in neighbor_labels.items():
         if n_rid != best_rid and _conflicts(best_labels, labels):
             return {}
 
-    return {k: v for k, v in best_labels.items() if k not in own_labels}
+    # return {k: v for k, v in best_labels.items() if k not in own_labels}
+    # only what can_be_assigned allowed for this neighbor
+    return eligible[best_rid]
 
 
 def algo_proximity_labels(resources, config_path=None):
