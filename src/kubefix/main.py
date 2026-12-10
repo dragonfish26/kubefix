@@ -127,7 +127,7 @@ def cli(input_path: Path, output: Path | None, stats: Path | None, csv_path: Pat
     all_warnings.extend(w)
     stats_by_algo["algo_proximity_labels"] = s
 
-    # Label unlabeled resources with unambiguous resources
+    # Label unlabeled resources with unambiguous labels
     resources, w, s = algo_assign_unique_cluster_labels(resources)
     all_warnings.extend(w)
     stats_by_algo["algo_unique_cluster"] = s

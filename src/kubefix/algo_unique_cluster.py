@@ -1,4 +1,6 @@
 """Assign cluster labels to unlabeled resources when the context is unambiguous."""
+import re
+
 from kubefix.common import Warning, Stat
 from kubefix.label_utils import labels, set_label, label_stat, suggest_name
 
@@ -8,17 +10,46 @@ CLUSTER_LABELS_UNIQUE = [
     "app.kubernetes.io/name",
 ]
 
+INSTANCE_LABEL = "app.kubernetes.io/instance"
+CHART_LABEL = "helm.sh/chart"
+NAME_LABEL = "app.kubernetes.io/name"
+
 DEFAULT_NAME = "suggested_label"
+
+MAX_LABEL_LENGTH = 63
+VERSION_SUFFIX = "-x.y.z"
+# A version at the end of a chart value: "-x.y.z" or "-<number>.<number>.<number>".
+VERSION_AT_END = re.compile(r"-(x\.y\.z|\d+\.\d+\.\d+)$")
+
+
+def _has_label(resources, label):
+    """Check if the label exists in the manifest"""
+    return any(label in labels(r) for r in resources)
+
+
+def _values(resources, label):
+    """Distinct values of a label in the manifest, sorted."""
+    return sorted({labels(r)[label] for r in resources if label in labels(r)})
+
+
+def _set_on_all(resources, label, value, stats):
+    "Update all resources with the given label and value and update stats accordingly."
+    for resource in resources:
+        set_label(resource, label, value)
+        stats.append(label_stat(resource))
 
 
 def algo_name_cluster_labels(resources):
-    """For the instance and chart labels, if no resource of the manifest has the label,
-    give every resource that label with the same value. The name label is never added.
+    """Name the chart and instance labels when no resource of the manifest has them.
 
-    Labels are named bottom-up (chart, then instance), each from the
-    longest common substring of the values of the label one level below it
-    (name for chart, chart for instance), or DEFAULT_NAME (with a warning)
-    if there are none or the common substring is too short.
+    1. Chart: common name of the "app.kubernetes.io/name" labels, plus "-x.y.z"
+       (the name is trimmed so the whole value fits in 63 chars).
+    2. Instance: common name of the chart labels, after removing
+       "-x.y.z" or "-number.number.number" at the end of each.
+
+    The common name is the longest common substring (see suggest_name),
+    or DEFAULT_NAME with a warning when there is none.
+    The "app.kubernetes.io/name" label itself is never added.
 
     Args:
         resources: list of Kubernetes resources (dicts).
@@ -32,18 +63,20 @@ def algo_name_cluster_labels(resources):
     if not resources:
         return resources, warnings, stats
 
-    pairs = zip(CLUSTER_LABELS_UNIQUE[:-1], CLUSTER_LABELS_UNIQUE[1:])  # (instance, chart), (chart, name)
-    for label, source in reversed(list(pairs)):
-        if any(label in labels(r) for r in resources):
-            continue
+    # 1. Chart
+    if not _has_label(resources, CHART_LABEL):
+        names = _values(resources, NAME_LABEL)
+        chart = suggest_name(names, DEFAULT_NAME, warnings,
+                             resource_kind="Manifest", resource_name=",".join(names) or "?")
+        chart = chart[:MAX_LABEL_LENGTH - len(VERSION_SUFFIX)].rstrip("-_.") + VERSION_SUFFIX
+        _set_on_all(resources, CHART_LABEL, chart, stats)
 
-        picked_names = sorted({labels(r)[source] for r in resources if source in labels(r)})
-        value = suggest_name(picked_names, DEFAULT_NAME, warnings,
-                             resource_kind="Manifest", resource_name=",".join(picked_names) or "?")
-
-        for resource in resources:
-            set_label(resource, label, value)
-            stats.append(label_stat(resource))
+    # 2. Instance
+    if not _has_label(resources, INSTANCE_LABEL):
+        names = sorted({VERSION_AT_END.sub("", c) for c in _values(resources, CHART_LABEL)})
+        instance = suggest_name(names, DEFAULT_NAME, warnings,
+                                resource_kind="Manifest", resource_name=",".join(names) or "?")
+        _set_on_all(resources, INSTANCE_LABEL, instance, stats)
 
     return resources, warnings, stats
 
