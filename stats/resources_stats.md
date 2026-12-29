@@ -117,3 +117,16 @@ Resources touched per algo, and total resources, for each diagram.
 | algo_name_component | 40.6% | 57.0% |
 | algo_mark_isolated | 4.2% | 28.0% |
 | none | - | 13.0% |
+
+# Summary (non-empty manifests)
+
+| Algo | Resources touched % mean | Used by % manifests |
+|------|--------------------------|---------------------|
+| algo_normalize_labels | 25.6% | 37.6% |
+| algo_check_comp_validity | 4.4% | 19.4% |
+| algo_label_intersection | 6.7% | 33.3% |
+| algo_proximity_labels | 4.2% | 15.1% |
+| algo_unique_cluster | 7.6% | 17.2% |
+| algo_name_component | 43.7% | 61.3% |
+| algo_mark_isolated | 4.5% | 30.1% |
+| none | - | 6.5% |
