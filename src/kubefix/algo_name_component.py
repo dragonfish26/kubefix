@@ -3,14 +3,17 @@
 from kubefix.edges import compute_rid, create_new_nodes, process_edges
 
 from kubefix.algo_add_proximity_labels import _build_adjacency
-from kubefix.common import Warning, Stat
+from kubefix.common import Warning, Stat, LABEL_HIERARCHY
 from kubefix.label_utils import (
-    DEFAULT_CONFIG_PATH, load_config, cluster_label_keys as _cluster_label_keys,
+    _MAX_LABEL_VALUE_LENGTH, DEFAULT_CONFIG_PATH, load_config, cluster_label_keys as _cluster_label_keys,
     labels as _labels, set_label, label_stat, suggest_name, is_workload,
 )
 
 COMPONENT_LABEL = "app.kubernetes.io/component"
 APPLICATION_LABEL = "app.kubernetes.io/name"
+
+# The application label and every stronger label: they define an application cluster.
+APPLICATION_GROUP_LABELS = LABEL_HIERARCHY[:LABEL_HIERARCHY.index(APPLICATION_LABEL) + 1]
 
 DEFAULT_COMPONENT_NAME = "suggested_component"
 
@@ -49,52 +52,78 @@ def _connected_components(rids, adj):
     return components
 
 
-def _component_within_application(resources_by_rid, output_rids, adj, warnings):
-    """For each K8s application with at least two resources that form a single
-    connected component among themselves:
-      - if exactly one component label value is used, give it to all of its resources that lack one;
-      - if no component label is used and at least one of them is a workload, give them
-        all a new component label named after the longest common substring of their names.
+def _application_key(resource):
+    """Values of the K8s application label and of every stronger label (None if missing)."""
+    r_labels = _labels(resource)
+    return tuple(r_labels.get(label) for label in APPLICATION_GROUP_LABELS)
 
-    Applications with several component values or several connected
-    components are skipped for now.
+
+def _make_unique(value, used):
+    """Return value, with a -2, -3... suffix if it is already in used."""
+    candidate = value
+    n = 2
+    while candidate in used:
+        suffix = f"-{n}"
+        candidate = value[:_MAX_LABEL_VALUE_LENGTH - len(suffix)] + suffix
+        n += 1
+    return candidate
+
+
+def _component_within_application(resources_by_rid, output_rids, adj, warnings):
+    """Extend or create component labels within each K8s application cluster.
+
+    Resources are in the same application cluster if they have the application label
+    and share the same values for it and for every stronger label of LABEL_HIERARCHY
+    (instance, release, chart...). A missing stronger label counts as None.
+
+    Each cluster is split into connected components, using only the edges between its
+    own resources. For each connected component (possibly a single resource):
+      - if exactly one component label value is used, give it to the resources that lack one;
+      - if none is used and at least one resource is a workload, give them all a new
+        component label named after the longest common substring of their names, made
+        unique within the cluster;
+      - otherwise (several values, or no workload), do nothing.
 
     Returns the list of stats for the labelled resources.
     """
-    apps = {}
-    for rid in output_rids:
-        app = _labels(resources_by_rid[rid]).get(APPLICATION_LABEL)
-        if app is not None:
-            apps.setdefault(app, set()).add(rid)
+    clusters = {}
+    for rid, resource in resources_by_rid.items():
+        if rid in output_rids and APPLICATION_LABEL in _labels(resource):
+            clusters.setdefault(_application_key(resource), []).append(rid)
 
     stats = []
-    for app_rids in apps.values():
-        # skip if there are fewer than 2 resources within the application
-        if len(app_rids) <= 1:
-            continue
+    #loop over app clusters
+    for cluster_rids in clusters.values():
+        # component values already used in the cluster: a new name must differ from them
+        used_values = {_labels(resources_by_rid[rid]).get(COMPONENT_LABEL) for rid in cluster_rids}
 
-        # Connectivity among the application's resources only.
-        app_adj = {rid: adj.get(rid, set()) & app_rids for rid in app_rids}
-        if len(_connected_components(list(app_rids), app_adj)) != 1:
-            continue
+        # keep only the edges between resources of the cluster
+        cluster_adj = {rid: adj.get(rid, set()) & set(cluster_rids) for rid in cluster_rids}
 
-        members = [resources_by_rid[rid] for rid in app_rids]
-        values = {_labels(r)[COMPONENT_LABEL] for r in members if COMPONENT_LABEL in _labels(r)}
-        if len(values) == 1:
-            # one existing component: extend it to the members that lack it
-            value = next(iter(values))
-        elif not values and any(is_workload(r) for r in members):
-            # no component yet: name a new one, only if it contains a workload
-            value = _name_component(members, warnings)
-        else:
-            # several components (ambiguous), or no workload: do nothing
-            continue
+        # loop over connected components within the cluster
+        for component in _connected_components(cluster_rids, cluster_adj):
+            # skip single resources 
+            # if len(component) < 2:
+            #     continue
 
-        for resource in members:
-            if COMPONENT_LABEL in _labels(resource):
+            members = [resources_by_rid[rid] for rid in cluster_rids if rid in component]
+            values = {_labels(r)[COMPONENT_LABEL] for r in members if COMPONENT_LABEL in _labels(r)}
+            if len(values) == 1:
+                # one existing component: extend it to the members that lack it
+                value = next(iter(values))
+            elif not values and any(is_workload(r) for r in members):
+                # no component yet: name a new one, only if it contains a workload
+                value = _make_unique(_name_component(members, warnings), used_values)
+                used_values.add(value)
+            else:
+                # several components (ambiguous), or no workload: do nothing
                 continue
-            set_label(resource, COMPONENT_LABEL, value)
-            stats.append(label_stat(resource))
+
+            for resource in members:
+                if COMPONENT_LABEL in _labels(resource):
+                    continue
+                set_label(resource, COMPONENT_LABEL, value)
+                stats.append(label_stat(resource))
     return stats
 
 
@@ -102,10 +131,12 @@ def algo_name_component(resources, config_path=None):
     """For each connected component whose resources all share the same cluster-labels, none has a component label
     and at least one is a workload, give them all a component label named after the longest common substring of their names.
 
-    Single-resource components are skipped. Synthesised nodes take part in the connectivity but are not checked, named or labelled.
+    Single-resource components are skipped in this first step. Synthesised nodes take part in the connectivity but are not checked, named or labelled.
 
-    Then, within each K8s application whose resources are connected among themselves, the single component label value used
-    is given to the remaining resources, or, if none is used and one of them is a workload, a new component is named for all of them.
+    Then, for each connected component within a K8s application cluster (same application label and same stronger labels),
+    the single component label value used is given to the remaining resources, or, if none is used and one of them is a workload,
+    a new component is named for all of them (see _component_within_application). A workload alone in its connected component
+    is named too.
 
     Args:
         resources: list of Kubernetes resources (dicts).
