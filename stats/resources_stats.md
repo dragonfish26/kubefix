@@ -40,7 +40,7 @@ Resources touched per algo, and total resources, for each diagram.
 | cloudnative-pg-cloudnative-pg | 0 | 0 | 0 | 0 | 9 | 7 | 4 | 20 |
 | cluster-autoscaler-cluster-autoscaler | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 7 |
 | codecentric-keycloak | 0 | 2 | 2 | 0 | 0 | 6 | 0 | 9 |
-| crossplane-crossplane | 21 | 0 | 1 | 0 | 0 | 5 | 7 | 22 |
+| crossplane-crossplane | 21 | 0 | 1 | 0 | 0 | 6 | 7 | 22 |
 | datadog-datadog | 3 | 0 | 7 | 9 | 0 | 0 | 2 | 21 |
 | descheduler-descheduler | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 5 |
 | dex-dex | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 8 |
@@ -50,8 +50,8 @@ Resources touched per algo, and total resources, for each diagram.
 | external-dns-external-dns | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 5 |
 | external-secrets-operator-external-secrets | 0 | 0 | 0 | 0 | 21 | 16 | 1 | 40 |
 | falcosecurity-falco | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 6 |
-| fluent-fluent-bit | 0 | 0 | 0 | 0 | 1 | 6 | 0 | 7 |
-| gitea-gitea | 7 | 0 | 2 | 0 | 0 | 15 | 1 | 30 |
+| fluent-fluent-bit | 0 | 0 | 0 | 0 | 1 | 7 | 0 | 7 |
+| gitea-gitea | 7 | 0 | 2 | 0 | 0 | 16 | 1 | 30 |
 | gitlab-gitlab-runner | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 2 |
 | gitlab-gitlab | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | goauthentik-authentik | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 |
@@ -59,10 +59,10 @@ Resources touched per algo, and total resources, for each diagram.
 | grafana-grafana | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 12 |
 | grafana-loki-stack | 11 | 0 | 0 | 0 | 0 | 15 | 1 | 16 |
 | grafana-loki | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| grafana-mimir-distributed | 8 | 1 | 1 | 0 | 0 | 4 | 0 | 66 |
+| grafana-mimir-distributed | 8 | 1 | 1 | 0 | 0 | 11 | 0 | 66 |
 | grafana-promtail | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 5 |
 | harbor-harbor | 34 | 0 | 18 | 1 | 0 | 0 | 0 | 31 |
-| hashicorp-consul | 67 | 31 | 2 | 0 | 0 | 0 | 0 | 67 |
+| hashicorp-consul | 67 | 31 | 2 | 0 | 0 | 1 | 0 | 67 |
 | hashicorp-vault | 1 | 0 | 3 | 3 | 7 | 6 | 0 | 13 |
 | ingress-nginx-ingress-nginx | 0 | 0 | 0 | 2 | 0 | 0 | 1 | 18 |
 | istio-official-base | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 16 |
@@ -81,13 +81,13 @@ Resources touched per algo, and total resources, for each diagram.
 | metallb-metallb | 0 | 0 | 10 | 14 | 2 | 0 | 0 | 25 |
 | metrics-server-metrics-server | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 9 |
 | minio-minio | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| mojo2600-pihole | 7 | 0 | 0 | 0 | 1 | 7 | 0 | 8 |
+| mojo2600-pihole | 7 | 0 | 0 | 0 | 1 | 8 | 0 | 8 |
 | nats-nats | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
 | nextcloud-nextcloud | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3 |
 | nfs-subdir-external-provisioner-nfs-subdir-external-provisioner | 7 | 0 | 0 | 0 | 0 | 6 | 0 | 7 |
 | nginx-nginx-ingress | 0 | 0 | 0 | 0 | 0 | 8 | 2 | 11 |
 | oauth2-proxy-oauth2-proxy | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
-| open-8gears-n8n | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 4 |
+| open-8gears-n8n | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 4 |
 | pmint93-metabase | 3 | 0 | 0 | 0 | 0 | 2 | 1 | 3 |
 | prometheus-community-kube-prometheus-stack | 112 | 2 | 0 | 0 | 0 | 13 | 39 | 126 |
 | prometheus-community-kube-state-metrics | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
@@ -99,10 +99,10 @@ Resources touched per algo, and total resources, for each diagram.
 | runix-pgadmin4 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 6 |
 | sonarqube-sonarqube | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | stakater-reloader | 4 | 0 | 0 | 0 | 0 | 4 | 0 | 4 |
-| superset-superset | 6 | 0 | 7 | 0 | 0 | 5 | 0 | 18 |
+| superset-superset | 6 | 0 | 7 | 0 | 0 | 6 | 0 | 18 |
 | traefik-traefik | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 6 |
 | twuni-docker-registry | 4 | 0 | 0 | 0 | 0 | 4 | 0 | 4 |
-| uptime-kuma-uptime-kuma | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 4 |
+| uptime-kuma-uptime-kuma | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 4 |
 | vmware-tanzu-velero | 1 | 5 | 2 | 4 | 0 | 4 | 0 | 13 |
 
 # Summary
@@ -114,7 +114,7 @@ Resources touched per algo, and total resources, for each diagram.
 | algo_label_intersection | 6.3% | 31.0% |
 | algo_proximity_labels | 3.9% | 14.0% |
 | algo_unique_cluster | 7.1% | 16.0% |
-| algo_name_component | 40.6% | 57.0% |
+| algo_name_component | 41.7% | 58.0% |
 | algo_mark_isolated | 4.2% | 28.0% |
 | none | - | 13.0% |
 
@@ -127,6 +127,6 @@ Resources touched per algo, and total resources, for each diagram.
 | algo_label_intersection | 6.7% | 33.3% |
 | algo_proximity_labels | 4.2% | 15.1% |
 | algo_unique_cluster | 7.6% | 17.2% |
-| algo_name_component | 43.7% | 61.3% |
+| algo_name_component | 44.8% | 62.4% |
 | algo_mark_isolated | 4.5% | 30.1% |
 | none | - | 6.5% |

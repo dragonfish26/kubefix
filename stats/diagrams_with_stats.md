@@ -735,7 +735,7 @@ Total resources: 22
 | algo_label_intersection | 1 | 4.5% | 3 |
 | algo_proximity_labels | 0 | 0.0% | 0 |
 | algo_unique_cluster | 0 | 0.0% | 0 |
-| algo_name_component | 5 | 22.7% | 5 |
+| algo_name_component | 6 | 27.3% | 6 |
 | algo_mark_isolated | 7 | 31.8% | 7 |
 
 ## datadog-datadog
@@ -935,7 +935,7 @@ Total resources: 7
 | algo_label_intersection | 0 | 0.0% | 0 |
 | algo_proximity_labels | 0 | 0.0% | 0 |
 | algo_unique_cluster | 1 | 14.3% | 2 |
-| algo_name_component | 6 | 85.7% | 6 |
+| algo_name_component | 7 | 100.0% | 7 |
 | algo_mark_isolated | 0 | 0.0% | 0 |
 
 ## gitea-gitea
@@ -955,7 +955,7 @@ Total resources: 30
 | algo_label_intersection | 2 | 6.7% | 4 |
 | algo_proximity_labels | 0 | 0.0% | 0 |
 | algo_unique_cluster | 0 | 0.0% | 0 |
-| algo_name_component | 15 | 50.0% | 15 |
+| algo_name_component | 16 | 53.3% | 16 |
 | algo_mark_isolated | 1 | 3.3% | 1 |
 
 ## gitlab-gitlab-runner
@@ -1115,7 +1115,7 @@ Total resources: 66
 | algo_label_intersection | 1 | 1.5% | 2 |
 | algo_proximity_labels | 0 | 0.0% | 0 |
 | algo_unique_cluster | 0 | 0.0% | 0 |
-| algo_name_component | 4 | 6.1% | 4 |
+| algo_name_component | 11 | 16.7% | 11 |
 | algo_mark_isolated | 0 | 0.0% | 0 |
 
 ## grafana-promtail
@@ -1175,7 +1175,7 @@ Total resources: 67
 | algo_label_intersection | 2 | 3.0% | 2 |
 | algo_proximity_labels | 0 | 0.0% | 0 |
 | algo_unique_cluster | 0 | 0.0% | 0 |
-| algo_name_component | 0 | 0.0% | 0 |
+| algo_name_component | 1 | 1.5% | 1 |
 | algo_mark_isolated | 0 | 0.0% | 0 |
 
 ## hashicorp-vault
@@ -1555,7 +1555,7 @@ Total resources: 8
 | algo_label_intersection | 0 | 0.0% | 0 |
 | algo_proximity_labels | 0 | 0.0% | 0 |
 | algo_unique_cluster | 1 | 12.5% | 3 |
-| algo_name_component | 7 | 87.5% | 7 |
+| algo_name_component | 8 | 100.0% | 8 |
 | algo_mark_isolated | 0 | 0.0% | 0 |
 
 ## nats-nats
@@ -1675,7 +1675,7 @@ Total resources: 4
 | algo_label_intersection | 0 | 0.0% | 0 |
 | algo_proximity_labels | 0 | 0.0% | 0 |
 | algo_unique_cluster | 0 | 0.0% | 0 |
-| algo_name_component | 3 | 75.0% | 3 |
+| algo_name_component | 4 | 100.0% | 4 |
 | algo_mark_isolated | 0 | 0.0% | 0 |
 
 ## pmint93-metabase
@@ -1915,7 +1915,7 @@ Total resources: 18
 | algo_label_intersection | 7 | 38.9% | 7 |
 | algo_proximity_labels | 0 | 0.0% | 0 |
 | algo_unique_cluster | 0 | 0.0% | 0 |
-| algo_name_component | 5 | 27.8% | 5 |
+| algo_name_component | 6 | 33.3% | 6 |
 | algo_mark_isolated | 0 | 0.0% | 0 |
 
 ## traefik-traefik
@@ -1975,7 +1975,7 @@ Total resources: 4
 | algo_label_intersection | 0 | 0.0% | 0 |
 | algo_proximity_labels | 0 | 0.0% | 0 |
 | algo_unique_cluster | 0 | 0.0% | 0 |
-| algo_name_component | 3 | 75.0% | 3 |
+| algo_name_component | 4 | 100.0% | 4 |
 | algo_mark_isolated | 0 | 0.0% | 0 |
 
 ## vmware-tanzu-velero
